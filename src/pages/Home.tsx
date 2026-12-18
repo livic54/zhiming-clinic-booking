@@ -197,7 +197,7 @@ function ServicesGrid({ lang, onBook }: { lang: Lang; onBook: (id: number) => vo
                   <p className="shrink-0 whitespace-nowrap text-right font-mono text-sm font-semibold text-primary sm:text-base">HK${displayPrice(s.priceHkd, lang)}</p>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-xs text-muted-foreground">{/^[0-9]/.test(s.durationMin) ? `${s.durationMin} ${t(lang, "durationMin")}` : lang === "zh" ? "费用项目" : "Fee item"}</span>
+                  <span className="text-xs text-muted-foreground">{/^\d/.test(s.durationMin) ? `${s.durationMin} ${t(lang, "durationMin")}` : lang === "zh" ? "费用项目" : "Fee item"}</span>
                   {isBookableService(s.nameZh) ? (
                     <button onClick={() => onBook(s.id)} className="inline-flex min-h-10 items-center gap-1 rounded-sm px-2 text-[13px] font-medium text-primary transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {lang === "zh" ? "预约此项目" : "Book this service"}<ArrowRight className="h-4 w-4" />
