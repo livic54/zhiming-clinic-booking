@@ -1,16 +1,17 @@
 import { and, eq, lte } from "drizzle-orm";
 import { getDb } from "../queries/connection";
-import { appointmentReminders, bookings, patients, services } from "@db/schema";
+import { appointmentReminders, bookings, patients, services } from "../../db/schema";
 import { ClinicInfo } from "./clinic";
+import { readRuntimeEnv } from "./runtime";
 
 // ── 短信服务商抽象 ──
 // 未配置 Twilio 凭证时走 simulate 模式：内容记档但不实际发送。
 // 配置环境变量 TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM 后自动切换真发。
 
 async function sendViaTwilio(phone: string, content: string): Promise<{ ok: boolean; ref?: string; error?: string }> {
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_FROM;
+  const sid = readRuntimeEnv("TWILIO_ACCOUNT_SID");
+  const token = readRuntimeEnv("TWILIO_AUTH_TOKEN");
+  const from = readRuntimeEnv("TWILIO_FROM");
   if (!sid || !token || !from) {
     return { ok: true, ref: "simulate-" + Date.now() }; // 模拟模式
   }
@@ -20,7 +21,7 @@ async function sendViaTwilio(phone: string, content: string): Promise<{ ok: bool
       {
         method: "POST",
         headers: {
-          Authorization: "Basic " + Buffer.from(`${sid}:${token}`).toString("base64"),
+          Authorization: "Basic " + btoa(`${sid}:${token}`),
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({ From: from, To: phone, Body: content }).toString(),
@@ -35,7 +36,11 @@ async function sendViaTwilio(phone: string, content: string): Promise<{ ok: bool
 }
 
 export async function sendSms(phone: string, content: string) {
-  const hasTwilio = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
+  const hasTwilio = !!(
+    readRuntimeEnv("TWILIO_ACCOUNT_SID") &&
+    readRuntimeEnv("TWILIO_AUTH_TOKEN") &&
+    readRuntimeEnv("TWILIO_FROM")
+  );
   const r = await sendViaTwilio(phone, content);
   return { ...r, provider: hasTwilio ? "twilio" : "simulate" };
 }

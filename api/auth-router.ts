@@ -1,11 +1,11 @@
 import * as cookie from "cookie";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { Session } from "@contracts/constants";
+import { Session } from "../contracts/constants";
 import { getSessionCookieOptions } from "./lib/cookies";
 import { createRouter, authedQuery, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { staffAccounts } from "@db/schema";
+import { staffAccounts } from "../db/schema";
 import { signSessionToken } from "./kimi/session";
 import { env } from "./lib/env";
 import { verifyPassword, hashPassword } from "./lib/staff-password";
@@ -19,7 +19,7 @@ export const authRouter = createRouter({
       const account = (
         await db.select().from(staffAccounts).where(eq(staffAccounts.username, input.username))
       )[0];
-      if (!account || !verifyPassword(input.password, account.passwordHash)) {
+      if (!account || !(await verifyPassword(input.password, account.passwordHash))) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "用户名或密码错误" });
       }
       const token = await signSessionToken({
@@ -50,12 +50,12 @@ export const authRouter = createRouter({
       const account = (
         await db.select().from(staffAccounts).where(eq(staffAccounts.id, accountId))
       )[0];
-      if (!account || !verifyPassword(input.current, account.passwordHash)) {
+      if (!account || !(await verifyPassword(input.current, account.passwordHash))) {
         throw new TRPCError({ code: "UNAUTHORIZED", message: "当前密码错误" });
       }
       await db
         .update(staffAccounts)
-        .set({ passwordHash: hashPassword(input.next) })
+        .set({ passwordHash: await hashPassword(input.next) })
         .where(eq(staffAccounts.id, accountId));
       return { success: true };
     }),
