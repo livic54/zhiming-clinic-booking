@@ -3,7 +3,7 @@
   "style": "new-york",
   "rsc": false,
   "tsx": true,
-  ���tailwind": {
+  "tailwind": {
     "config": "postcss.config.js",
     "css": "src/index.css",
     "baseColor": "slate",
