@@ -1,10 +1,10 @@
 import { and, eq, gte, ne } from "drizzle-orm";
 import { getDb } from "../queries/connection";
-import { bookings, patients, services } from "@db/schema";
+import { bookings, patients, services } from "../../db/schema";
 import { ClinicInfo, allStartTimes, hkNow, hkDateStr, isDateBookable, overlaps, toMin } from "./clinic";
 import { cancelReminderForBooking, scheduleReminder } from "./reminders";
 import { z } from "zod";
-import { isBookableService } from "@contracts/service-meta";
+import { isBookableService } from "../../contracts/service-meta";
 
 export function makeRefCode(): string {
   const d = hkNow();

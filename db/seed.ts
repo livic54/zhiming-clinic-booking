@@ -55,7 +55,7 @@ async function seed() {
   }
   const existingAccount = (await db.select().from(staffAccounts).where(eq(staffAccounts.username, "admin")))[0];
   if (!existingAccount) {
-    await db.insert(staffAccounts).values({ username: "admin", passwordHash: hashPassword("zhiming2026"), userId: staffUser.id });
+    await db.insert(staffAccounts).values({ username: "admin", passwordHash: await hashPassword("zhiming2026"), userId: staffUser.id });
     console.log("Staff account 'admin' created (please change the default password).");
   }
 

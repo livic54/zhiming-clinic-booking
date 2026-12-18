@@ -1,26 +1,33 @@
 import {
-  mysqlTable,
-  mysqlEnum,
-  serial,
-  bigint,
-  varchar,
+  sqliteTable,
+  integer,
   text,
-  timestamp,
-} from "drizzle-orm/mysql-core";
+} from "drizzle-orm/sqlite-core";
 
-export const users = mysqlTable("users", {
-  id: serial("id").primaryKey(),
-  unionId: varchar("unionId", { length: 255 }).notNull().unique(),
-  name: varchar("name", { length: 255 }),
-  email: varchar("email", { length: 320 }),
+// ── Cloudflare D1 (SQLite) 版本 ──
+// 与原 MySQL schema 一一对应：
+//   serial            → integer primary key autoincrement
+//   varchar / enum    → text（enum 取值由应用层 zod 约束）
+//   timestamp         → integer({ mode: "timestamp" })，读写均为 JS Date
+//   bigint 外键       → integer
+
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  unionId: text("unionId").notNull().unique(),
+  name: text("name"),
+  email: text("email"),
   avatar: text("avatar"),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt")
-    .defaultNow()
+  role: text("role", { enum: ["user", "admin"] }).default("user").notNull(),
+  createdAt: integer("createdAt", { mode: "timestamp" })
     .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updatedAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
-  lastSignInAt: timestamp("lastSignInAt").defaultNow().notNull(),
+  lastSignInAt: integer("lastSignInAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
 export type User = typeof users.$inferSelect;
@@ -28,112 +35,111 @@ export type InsertUser = typeof users.$inferInsert;
 
 // ── 诊所业务表（单人诊所：一个执业者）──
 
-export const services = mysqlTable("services", {
-  id: serial("id").primaryKey(),
-  nameZh: varchar("nameZh", { length: 255 }).notNull(),
-  nameEn: varchar("nameEn", { length: 255 }).notNull(),
+export const services = sqliteTable("services", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  nameZh: text("nameZh").notNull(),
+  nameEn: text("nameEn").notNull(),
   descriptionZh: text("descriptionZh"),
   descriptionEn: text("descriptionEn"),
-  durationMin: varchar("durationMin", { length: 16 }).notNull().default("60"),
-  priceHkd: varchar("priceHkd", { length: 32 }).notNull(),
-  active: varchar("active", { length: 8 }).notNull().default("true"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  durationMin: text("durationMin").notNull().default("60"),
+  priceHkd: text("priceHkd").notNull(),
+  active: text("active").notNull().default("true"),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
-export const patients = mysqlTable("patients", {
-  id: serial("id").primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
-  phone: varchar("phone", { length: 64 }).notNull(),
-  language: varchar("language", { length: 8 }).notNull().default("zh"),
+export const patients = sqliteTable("patients", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  language: text("language").notNull().default("zh"),
   notes: text("notes"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt")
-    .defaultNow()
+  createdAt: integer("createdAt", { mode: "timestamp" })
     .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updatedAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
 });
 
-export const bookings = mysqlTable("bookings", {
-  id: serial("id").primaryKey(),
-  refCode: varchar("refCode", { length: 32 }).notNull(),
-  patientId: bigint("patientId", { mode: "number", unsigned: true })
+export const bookings = sqliteTable("bookings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  refCode: text("refCode").notNull(),
+  patientId: integer("patientId")
     .notNull()
     .references(() => patients.id),
-  serviceId: bigint("serviceId", { mode: "number", unsigned: true })
+  serviceId: integer("serviceId")
     .notNull()
     .references(() => services.id),
-  date: varchar("date", { length: 16 }).notNull(), // YYYY-MM-DD (Asia/Hong_Kong)
-  time: varchar("time", { length: 8 }).notNull(), // HH:mm
-  status: mysqlEnum("status", [
-    "booked",
-    "confirmed",
-    "completed",
-    "no_show",
-    "cancelled",
-  ])
+  date: text("date").notNull(), // YYYY-MM-DD (Asia/Hong_Kong)
+  time: text("time").notNull(), // HH:mm
+  status: text("status", {
+    enum: ["booked", "confirmed", "completed", "no_show", "cancelled"],
+  })
     .default("booked")
     .notNull(),
   symptomNote: text("symptomNote"), // 症状简述，仅供医师参考
-  createdVia: varchar("createdVia", { length: 16 }).notNull().default("chatbot"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt")
-    .defaultNow()
+  createdVia: text("createdVia").notNull().default("chatbot"),
+  createdAt: integer("createdAt", { mode: "timestamp" })
     .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updatedAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date())
     .$onUpdate(() => new Date()),
 });
 
-export const staffAccounts = mysqlTable("staffAccounts", {
-  id: serial("id").primaryKey(),
-  username: varchar("username", { length: 64 }).notNull().unique(),
-  passwordHash: varchar("passwordHash", { length: 255 }).notNull(), // scrypt: salt(hex):hash(hex)
-  userId: bigint("userId", { mode: "number", unsigned: true })
+export const staffAccounts = sqliteTable("staffAccounts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  username: text("username").notNull().unique(),
+  passwordHash: text("passwordHash").notNull(), // pbkdf2: iterations:salt(hex):hash(hex)
+  userId: integer("userId")
     .notNull()
     .references(() => users.id),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
-export const appointmentReminders = mysqlTable("appointmentReminders", {
-  id: serial("id").primaryKey(),
-  bookingId: bigint("bookingId", { mode: "number", unsigned: true })
+export const appointmentReminders = sqliteTable("appointmentReminders", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  bookingId: integer("bookingId")
     .notNull()
     .references(() => bookings.id),
-  patientPhone: varchar("patientPhone", { length: 64 }).notNull(),
-  sendAt: timestamp("sendAt").notNull(), // 计划发送时间（UTC）
+  patientPhone: text("patientPhone").notNull(),
+  sendAt: integer("sendAt", { mode: "timestamp" }).notNull(), // 计划发送时间（UTC）
   content: text("content").notNull(),
-  status: mysqlEnum("status", ["pending", "sent", "failed", "cancelled"])
+  status: text("status", { enum: ["pending", "sent", "failed", "cancelled"] })
     .default("pending")
     .notNull(),
-  provider: varchar("provider", { length: 32 }).notNull().default("simulate"), // simulate | twilio
-  providerRef: varchar("providerRef", { length: 255 }), // 服务商回执 ID
-  sentAt: timestamp("sentAt"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  provider: text("provider").notNull().default("simulate"), // simulate | twilio | manual
+  providerRef: text("providerRef"), // 服务商回执 ID
+  sentAt: integer("sentAt", { mode: "timestamp" }),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
-export const chatThreads = mysqlTable("chatThreads", {
-  id: serial("id").primaryKey(),
-  sessionKey: varchar("sessionKey", { length: 64 }).notNull(), // 浏览器本地会话 id（唯一性由应用保证）
-  language: varchar("language", { length: 8 }).notNull().default("zh"),
-  patientId: bigint("patientId", { mode: "number", unsigned: true }),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+export const chatThreads = sqliteTable("chatThreads", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sessionKey: text("sessionKey").notNull(), // 浏览器本地会话 id（唯一性由应用保证）
+  language: text("language").notNull().default("zh"),
+  patientId: integer("patientId"),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
-export const chatMessages = mysqlTable("chatMessages", {
-  id: serial("id").primaryKey(),
-  threadId: bigint("threadId", { mode: "number", unsigned: true })
+export const chatMessages = sqliteTable("chatMessages", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  threadId: integer("threadId")
     .notNull()
     .references(() => chatThreads.id),
-  role: mysqlEnum("role", ["user", "assistant"]).notNull(),
+  role: text("role", { enum: ["user", "assistant"] }).notNull(),
   content: text("content").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  createdAt: integer("createdAt", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
-
-// Example:
-// export const posts = mysqlTable("posts", {
-//   id: serial("id").primaryKey(),
-//   title: varchar("title", { length: 255 }).notNull(),
-//   content: text("content"),
-//   createdAt: timestamp("created_at").notNull().defaultNow(),
-// });
-//
-// Note: FK columns referencing a serial() PK must use:
-//   bigint("columnName", { mode: "number", unsigned: true }).notNull()
