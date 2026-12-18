@@ -702,7 +702,7 @@ function ServicesTab() {
                   <div className="text-sm font-medium">{s.nameZh}</div>
                   <div className="text-xs text-muted-foreground">{s.nameEn}</div>
                 </TableCell>
-                <TableCell>{/^[0-9]/.test(s.durationMin) ? `${s.durationMin} 分钟` : "按项目而定"}</TableCell>
+                <TableCell>{/^\d/.test(s.durationMin) ? `${s.durationMin} 分钟` : "按项目而定"}</TableCell>
                 <TableCell>HK${s.priceHkd}</TableCell>
                 <TableCell><Badge variant={s.active === "true" ? "default" : "secondary"}>{s.active === "true" ? "上架" : "下架"}</Badge></TableCell>
                 <TableCell className="text-right">
