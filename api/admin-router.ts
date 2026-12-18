@@ -2,10 +2,10 @@ import { z } from "zod";
 import { and, desc, eq, gte, like, lte, or } from "drizzle-orm";
 import { createRouter, adminQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { bookings, patients, services } from "@db/schema";
+import { bookings, patients, services } from "../db/schema";
 import { hkDateStr, hkNow } from "./lib/clinic";
 import { cancelReminderForBooking, processDueReminders, scheduleReminder } from "./lib/reminders";
-import { appointmentReminders } from "@db/schema";
+import { appointmentReminders } from "../db/schema";
 
 const bookingRow = {
   id: bookings.id,
@@ -127,8 +127,8 @@ export const adminRouter = createRouter({
         symptomNote: input.symptomNote ?? null,
         status: "booked",
         createdVia: "manual",
-      });
-      await scheduleReminder(Number(inserted[0].insertId));
+      }).returning({ id: bookings.id });
+      await scheduleReminder(inserted[0].id);
       return { ok: true as const, refCode };
     }),
 
@@ -210,6 +210,11 @@ export const adminRouter = createRouter({
         .where(eq(appointmentReminders.id, input.id));
       return { ok: true };
     }),
+
+  services: adminQuery.query(async () => {
+    const db = getDb();
+    return db.select().from(services);
+  }),
 
   saveService: adminQuery
     .input(

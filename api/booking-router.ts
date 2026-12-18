@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
+import { isBookableService } from "../contracts/service-meta";
 import { generateText, isLoopFinished, tool } from "ai";
 import { createRouter, publicQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { chatMessages, chatThreads, services } from "@db/schema";
+import { chatMessages, chatThreads, services } from "../db/schema";
 import { createKimiGateway, listModels, classifyAiError, AiTransient } from "./ai/ai-client";
 import { ClinicInfo, hkNow } from "./lib/clinic";
 import { cancelBooking, createBooking, getFreeSlots, getMyBookings, listServices } from "./lib/booking-tools";
@@ -77,8 +78,15 @@ const chatInput = z.object({
 });
 
 export const bookingRouter = createRouter({
-  // 病人端：服务价目（公开）
+  // 可预约项目（供时段预约与职员录单）
   services: publicQuery.query(async () => {
+    const db = getDb();
+    const rows = await db.select().from(services).where(eq(services.active, "true"));
+    return rows.filter((s) => isBookableService(s.nameZh));
+  }),
+
+  // 完整价目，包括仅展示的诊金与药费
+  catalog: publicQuery.query(async () => {
     const db = getDb();
     return db.select().from(services).where(eq(services.active, "true"));
   }),
