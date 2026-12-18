@@ -11,13 +11,13 @@ const dict = {
     en: "Acupuncture · Tuina · Herbal Care",
   },
   heroSub: {
-    zh: "由注册中医师主理。预约、改期、查询收费，全部可以在这里与预约助手对话完成。",
-    en: "Run by a registered Chinese medicine practitioner. Book, reschedule and check fees by chatting with our booking assistant.",
+    zh: "注册中医师主理 · 预约／改期／查价",
+    en: "Registered practitioner · Booking in chat",
   },
   heroCta: { zh: "与预约助手对话", en: "Chat with the booking assistant" },
   heroNote: {
-    zh: "助理仅协助预约，不提供医疗意见。紧急情况请致电 999。",
-    en: "The assistant only handles bookings and cannot give medical advice. For emergencies call 999.",
+    zh: "仅协助预约，不作医疗意见。紧急请致电 999。",
+    en: "Booking help only · Emergencies: 999",
   },
   servicesTitle: { zh: "服务与收费", en: "Services & Fees" },
   servicesSub: {
@@ -26,8 +26,8 @@ const dict = {
   },
   hoursTitle: { zh: "营业时间", en: "Opening Hours" },
   hoursValue: {
-    zh: "周二至周六 10:00–13:00 · 14:00–19:00（周日、周一休息）",
-    en: "Tuesday – Saturday 10:00–13:00 · 14:00–19:00 (Closed Sun & Mon)",
+    zh: "周二至六 10:00–13:00／14:00–19:00（日一休）",
+    en: "Tue–Sat 10:00–13:00 · 14:00–19:00 (Sun/Mon closed)",
   },
   addressLabel: { zh: "地址", en: "Address" },
   phoneLabel: { zh: "电话", en: "Phone" },

@@ -4,6 +4,7 @@ import { bookings, patients, services } from "@db/schema";
 import { ClinicInfo, allStartTimes, hkNow, hkDateStr, isDateBookable, overlaps, toMin } from "./clinic";
 import { cancelReminderForBooking, scheduleReminder } from "./reminders";
 import { z } from "zod";
+import { isBookableService } from "@contracts/service-meta";
 
 export function makeRefCode(): string {
   const d = hkNow();
@@ -20,7 +21,7 @@ export async function listServices() {
 export async function getFreeSlots(date: string, serviceId: number) {
   const db = getDb();
   const svc = (await db.select().from(services).where(eq(services.id, serviceId)))[0];
-  if (!svc || svc.active !== "true") return { ok: false as const, error: "service_not_found" };
+  if (!svc || svc.active !== "true" || !isBookableService(svc.nameZh)) return { ok: false as const, error: "service_not_found" };
   if (!isDateBookable(date)) return { ok: false as const, error: "closed_or_unavailable" };
 
   const dur = parseInt(svc.durationMin, 10) || 60;
@@ -63,7 +64,7 @@ export async function createBooking(input: z.infer<typeof createBookingInput>) {
   const parsed = createBookingInput.parse(input);
 
   const svc = (await db.select().from(services).where(eq(services.id, parsed.serviceId)))[0];
-  if (!svc || svc.active !== "true") return { ok: false as const, error: "service_not_found" };
+  if (!svc || svc.active !== "true" || !isBookableService(svc.nameZh)) return { ok: false as const, error: "service_not_found" };
 
   // 锁客：同一手机号
   let patient = (await db.select().from(patients).where(eq(patients.phone, parsed.phone)))[0];

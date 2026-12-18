@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 45 30% 97%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 160 45% 18%;
-    --primary-foreground: 45 40% 96%;
-    --secondary: 150 18% 90%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 45 15% 93%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 150 20% 92%;
-    --accent-foreground: 240 5.9% 10%;
+    --background: 52 42% 95%;
+    --foreground: 126 83% 14%;
+    --card: 52 38% 97%;
+    --card-foreground: 126 83% 14%;
+    --popover: 52 38% 97%;
+    --popover-foreground: 126 83% 14%;
+    --primary: 126 83% 14%;
+    --primary-foreground: 52 42% 95%;
+    --secondary: 52 28% 89%;
+    --secondary-foreground: 126 83% 14%;
+    --muted: 52 20% 90%;
+    --muted-foreground: 126 15% 31%;
+    --accent: 52 28% 88%;
+    --accent-foreground: 126 83% 14%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --border: 60 15% 78%;
+    --input: 60 15% 78%;
+    --ring: 126 83% 14%;
     --radius: 0.625rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -58,7 +58,7 @@
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
@@ -69,7 +69,32 @@
   * {
     @apply border-border;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground;
+    min-width: 320px;
+    font-family: "PingFang TC", "PingFang SC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.6;
+  }
+  .font-serif {
+    font-family: "Songti TC", "Noto Serif CJK TC", "PMingLiU", serif;
+  }
+  .font-mono {
+    font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
