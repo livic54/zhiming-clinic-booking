@@ -41,7 +41,7 @@ export function isOpenDay(dateStr: string): boolean {
   return !(ClinicInfo.closedDays as readonly number[]).includes(weekdayOf(dateStr));
 }
 
-// 某一天的营业时段列表，休息日返回 []
+// 某一天的营业时段列表 ["10:00-13:00", "14:00-19:00"]，休息日返回 []
 export function openWindows(dateStr: string): { open: string; close: string }[] {
   const wd = weekdayOf(dateStr);
   return ClinicInfo.hours

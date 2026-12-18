@@ -103,7 +103,7 @@ export const appointmentReminders = mysqlTable("appointmentReminders", {
   status: mysqlEnum("status", ["pending", "sent", "failed", "cancelled"])
     .default("pending")
     .notNull(),
-  provider: varchar("provider", { length: 32 }).notNull().default("simulate"), // simulate | twilio | manual
+  provider: varchar("provider", { length: 32 }).notNull().default("simulate"), // simulate | twilio
   providerRef: varchar("providerRef", { length: 255 }), // 服务商回执 ID
   sentAt: timestamp("sentAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -126,3 +126,14 @@ export const chatMessages = mysqlTable("chatMessages", {
   content: text("content").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
+
+// Example:
+// export const posts = mysqlTable("posts", {
+//   id: serial("id").primaryKey(),
+//   title: varchar("title", { length: 255 }).notNull(),
+//   content: text("content"),
+//   createdAt: timestamp("created_at").notNull().defaultNow(),
+// });
+//
+// Note: FK columns referencing a serial() PK must use:
+//   bigint("columnName", { mode: "number", unsigned: true }).notNull()

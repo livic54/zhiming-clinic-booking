@@ -2,9 +2,10 @@ import { z } from "zod";
 import { and, desc, eq, gte, like, lte, or } from "drizzle-orm";
 import { createRouter, adminQuery } from "./middleware";
 import { getDb } from "./queries/connection";
-import { bookings, patients, services, appointmentReminders } from "@db/schema";
+import { bookings, patients, services } from "@db/schema";
 import { hkDateStr, hkNow } from "./lib/clinic";
 import { cancelReminderForBooking, processDueReminders, scheduleReminder } from "./lib/reminders";
+import { appointmentReminders } from "@db/schema";
 
 const bookingRow = {
   id: bookings.id,
