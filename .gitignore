@@ -1,7 +1,11 @@
 node_modules
 dist
+dist-worker
+dist-worker2
+.wrangler
 .env
 .env.*
+.dev.vars
 .playwright-cli
 *.log
 .DS_Store

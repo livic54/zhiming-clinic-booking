@@ -8,10 +8,11 @@ function isLocalhost(headers: Headers): boolean {
 export function getSessionCookieOptions(headers: Headers): CookieOptions {
   const localhost = isLocalhost(headers);
 
+  // 自部署前后端同域（同一 Worker 提供页面与 API），Lax 即可且更安全
   return {
     httpOnly: true,
     path: "/",
-    sameSite: localhost ? "Lax" : "None",
+    sameSite: "Lax",
     secure: !localhost,
   };
 }

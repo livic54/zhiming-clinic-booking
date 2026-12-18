@@ -1,0 +1,30 @@
+name = "zhiming-clinic-booking"
+main = "api/worker.ts"
+compatibility_date = "2025-12-10"
+compatibility_flags = ["nodejs_compat"]
+
+# 前端静态资源（vite build 输出到 dist/public）
+# 非 /api 路径先找静态文件，找不到回退 index.html（SPA 路由）
+[assets]
+directory = "./dist/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# D1 数据库（database_id 在 wrangler d1 create 之后填入）
+[[d1_databases]]
+binding = "DB"
+database_name = "clinic-db"
+database_id = "5eb9e589-a1f5-4974-be09-db2f34fafcf6"
+migrations_dir = "migrations"
+
+# 每 15 分钟扫描一次到期的预约提醒并发送
+[triggers]
+crons = ["*/15 * * * *"]
+
+# 非敏感配置放这里；敏感值用 wrangler secret put 设置：
+#   APP_SECRET          会话 JWT 签名密钥（随机长字符串）
+#   MOONSHOT_API_KEY    Moonshot API Key
+#   TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM（可选，不配则短信走模拟模式）
+[vars]
+APP_ID = "clinic"
+MOONSHOT_MODEL = "kimi-k3"
