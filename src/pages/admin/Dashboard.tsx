@@ -670,7 +670,7 @@ function PatientDetail({ id }: { id: number | null }) {
 }
 
 function ServicesTab() {
-  const { data, refetch } = trpc.booking.services.useQuery();
+  const { data, refetch } = trpc.admin.services.useQuery();
   const saveMut = trpc.admin.saveService.useMutation({ onSuccess: () => refetch() });
   const [editing, setEditing] = useState<any | null>(null);
 
@@ -702,7 +702,7 @@ function ServicesTab() {
                   <div className="text-sm font-medium">{s.nameZh}</div>
                   <div className="text-xs text-muted-foreground">{s.nameEn}</div>
                 </TableCell>
-                <TableCell>{s.durationMin} 分钟</TableCell>
+                <TableCell>{/^[0-9]/.test(s.durationMin) ? `${s.durationMin} 分钟` : "按项目而定"}</TableCell>
                 <TableCell>HK${s.priceHkd}</TableCell>
                 <TableCell><Badge variant={s.active === "true" ? "default" : "secondary"}>{s.active === "true" ? "上架" : "下架"}</Badge></TableCell>
                 <TableCell className="text-right">
