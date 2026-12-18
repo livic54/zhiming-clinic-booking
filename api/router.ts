@@ -8,6 +8,11 @@ export const appRouter = createRouter({
   auth: authRouter,
   booking: bookingRouter,
   admin: adminRouter,
+
+  // TODO: add feature routers here, e.g.
+  // todo: createRouter({
+  //   list: publicQuery.query(() => findTodos()),
+  // }),
 });
 
 export type AppRouter = typeof appRouter;

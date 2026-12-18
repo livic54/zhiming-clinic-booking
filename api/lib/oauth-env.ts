@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { parse } from "dotenv";
 
+// Only the OAuth pair is artifact-owned. APP_ID/APP_SECRET, DB and user-secret
+// precedence stays unchanged; env-less/partial legacy files keep platform defaults.
 let local: Record<string, string> = {};
 try {
   local = parse(readFileSync(".env"));
